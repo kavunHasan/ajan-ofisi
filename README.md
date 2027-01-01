@@ -1,6 +1,6 @@
 # Ajan Ofisi
 
-Çok ajanlı orkestrasyonu izometrik bir ofiste canlı gösteren web uygulaması. Görevi yazarsın; yönetici ajan planlar, uzmanlar çalışır, eleştirmen denetler, sonunda çalışan bir web sayfası çıkar.
+Çok ajanlı orkestrasyonu orkestra düzeninde kurulmuş bir ofiste canlı gösteren web uygulaması. Görevi yazarsın; yönetici ajan planlar, uzmanlar çalışır, eleştirmen denetler, sonunda çalışan bir web sayfası çıkar.
 
 **Tarayıcıda dene:** https://kavunhasan.github.io/ajan-ofisi/ (simülasyon modu; canlı mod yalnızca yerel kurulumda çalışır)
 

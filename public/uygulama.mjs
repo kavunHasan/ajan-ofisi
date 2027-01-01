@@ -49,13 +49,13 @@ function cizelgeCiz(simdi) {
   const s = (ad, oz, metin) => { const e = document.createElementNS(ns, ad); for (const k in oz) e.setAttribute(k, oz[k]); if (metin) e.textContent = metin; return e; };
   const svg = s('svg', { viewBox: `0 0 ${W} ${ids.length * sat + 36}`, role: 'img', 'aria-label': 'Ajanların çalışma zaman çizelgesi' });
   const adim = [1, 2, 5, 10, 20, 30, 60, 120, 300].find((a) => son / 1000 / a <= 6) || 600;
-  for (let t = 0; t <= son / 1000; t += adim) { svg.append(s('line', { x1: x(t * 1000), x2: x(t * 1000), y1: 0, y2: ids.length * sat, stroke: '#DCE6E8' }), s('text', { x: x(t * 1000), y: ids.length * sat + 17, 'font-size': 11, fill: '#5A6B77', 'text-anchor': 'middle' }, `${t}`)); }
-  ids.forEach((id, i) => svg.append(s('text', { x: 0, y: i * sat + 21, 'font-size': 12.5, 'font-weight': 600, fill: '#26323D' }, AJANLAR[id].rol)));
+  for (let t = 0; t <= son / 1000; t += adim) { svg.append(s('line', { x1: x(t * 1000), x2: x(t * 1000), y1: 0, y2: ids.length * sat, stroke: '#E6DCEA' }), s('text', { x: x(t * 1000), y: ids.length * sat + 17, 'font-size': 11, fill: '#69596F', 'text-anchor': 'middle' }, `${t}`)); }
+  ids.forEach((id, i) => svg.append(s('text', { x: 0, y: i * sat + 21, 'font-size': 12.5, 'font-weight': 600, fill: '#2A1D33' }, AJANLAR[id].rol)));
   for (const c of d.cagrilar) {
     const r = s('rect', { x: x(c.bas), y: ids.indexOf(c.ajan) * sat + 6, width: Math.max(3, x(c.son ?? simdi) - x(c.bas) - 1), height: sat - 12, rx: 4, fill: AJANLAR[c.ajan].renk, opacity: c.son ? 1 : 0.6 });
     r.append(s('title', {}, `${AJANLAR[c.ajan].rol} ${TUR[c.tur]}: ${sn((c.son ?? simdi) - c.bas)} sn`)); svg.append(r);
   }
-  svg.append(s('text', { x: W - 4, y: ids.length * sat + 32, 'font-size': 10.5, fill: '#5A6B77', 'text-anchor': 'end' }, 'saniye'));
+  svg.append(s('text', { x: W - 4, y: ids.length * sat + 32, 'font-size': 10.5, fill: '#69596F', 'text-anchor': 'end' }, 'saniye'));
   $('cizelge').replaceChildren(svg);
 }
 
