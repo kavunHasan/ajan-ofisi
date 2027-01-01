@@ -308,7 +308,7 @@ export function ofisKur(tuval, { secildi, hiz }) {
         case 'bellek_oku': ucur(RAF, o.ajan, '#2E86AB'); break;
         case 'arac': soyle(o.ajan, `Denetim aracı: ${o.sonuc.filter((d) => d.gecti).length}/${o.sonuc.length} madde geçti`, 'bilgi', 4); break;
         case 'yeniden_deneme': soyle(o.ajan, 'Çıktı geçersiz, yeniden deniyorum.', 'red'); break;
-        case 'bitti': calismaVar = false; kutlama = 9; for (const b of ajanlar) { b.calisiyor = false; b.kuyruk.length = 0; b.bosta = 14; git(b.id, TOPLANTI[b.id], () => { b.vx = 0.3; b.vy = 0.5; }); } soyle('yonetici', 'Ürün teslim edildi!', 'onay', 6); break;
+        case 'bitti': calismaVar = false; kutlama = o.onay ? 9 : 0; for (const b of ajanlar) { b.calisiyor = false; b.kuyruk.length = 0; b.bosta = 14; git(b.id, TOPLANTI[b.id], () => { b.vx = 0.3; b.vy = 0.5; }); } soyle('yonetici', o.onay ? 'Ürün teslim edildi!' : 'Ürün onay alamadan teslim edildi.', o.onay ? 'onay' : 'red', 6); break;
         case 'hata': calismaVar = false; ajanlar.forEach((b) => { b.calisiyor = false; }); soyle('yonetici', o.durduruldu ? 'Çalışma durduruldu.' : 'Bir sorun çıktı, çalışma kesildi.', 'red', 6); break;
       }
     },

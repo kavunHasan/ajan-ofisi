@@ -7,12 +7,16 @@ const tahminiToken = (s) => Math.ceil(s.length / 3.2);
 
 export function simulasyonSaglayici(gorev, hiz = () => 1) {
   const s = senaryoSec(gorev);
+  const surumler = s.surumler || [false, true];
+  const urun = (surum) => s.urun(surumler[Math.min(surum, surumler.length) - 1]);
+  let planDenemesi = 0, sonSurum = 1;
 
   function yanitUret(tur, baglam) {
-    if (tur === 'plan') return JSON.stringify(s.plan);
-    if (tur === 'is') return baglam.gorev.ajan === 'gelistirici' ? s.urun(false) : s.isler[baglam.gorev.id];
-    if (tur === 'revizyon') return s.urun(true);
+    if (tur === 'plan') return JSON.stringify(!planDenemesi++ && s.bozukPlan ? s.bozukPlan : s.plan);
+    if (tur === 'is') return baglam.gorev.ajan === 'gelistirici' ? urun(1) : s.isler[baglam.gorev.id];
+    if (tur === 'revizyon') return urun(baglam.surum);
     if (tur === 'inceleme') {
+      sonSurum = baglam.surum;
       const kaldi = baglam.denetim.filter((d) => !d.gecti);
       return JSON.stringify({
         onay: !kaldi.length,
@@ -22,7 +26,7 @@ export function simulasyonSaglayici(gorev, hiz = () => 1) {
       });
     }
     return baglam.onay
-      ? `${s.plan.baslik} hazır. İlk sürüm denetimde geri döndü, düzeltilen sürüm bütün maddelerden geçti.`
+      ? `${s.plan.baslik} hazır. ${sonSurum === 1 ? 'İlk sürüm bütün denetimlerden geçti, düzeltme gerekmedi.' : `${sonSurum - 1} düzeltme turundan sonra ${sonSurum}. sürüm bütün maddelerden geçti.`}`
       : `${s.plan.baslik} üretildi ancak kalite onayı alamadı; açık sorunlar inceleme kaydında.`;
   }
 

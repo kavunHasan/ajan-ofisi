@@ -1,25 +1,9 @@
 // Simülasyon modunun hazır senaryoları. Metinler önceden yazılmıştır; model çağrılmaz.
-// Her ürünün ilk sürümünde bilerek bırakılmış kusurlar vardır: denetim aracı bunları gerçekten yakalar.
+// Çoğu ürünün ilk sürümünde bilerek bırakılmış kusurlar vardır: denetim aracı bunları gerçekten yakalar.
+import { iskelet } from './iskelet.mjs';
+import { yilan, eslestirme, butce, pano, parola, portfolyo } from './senaryolar-ek.mjs';
 
 const kacir = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const iskelet = ({ duzgun, baslik, css, govde, js = '' }) => `<!doctype html>
-<html${duzgun ? ' lang="tr"' : ''}>
-<head>
-<meta charset="utf-8">
-${duzgun ? '<meta name="viewport" content="width=device-width, initial-scale=1">\n' : ''}<title>${baslik}</title>
-<style>
-*{box-sizing:border-box;margin:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5}
-button{font:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #111;outline-offset:2px}
-${css}
-</style>
-</head>
-<body>
-${govde}
-${js ? `<script>\n${js}\n</script>` : ''}
-</body>
-</html>`;
 
 const kafe = {
   anahtar: /kafe|kahve|cafe|restoran|menü/i,
@@ -106,7 +90,7 @@ $("z").onclick=()=>sec(k);sec(0);`,
 };
 
 const quiz = {
-  anahtar: /quiz|bilgi|yarışma|test|soru|sınav/i,
+  anahtar: /quiz|bilgi(?!say)|yarışma|test|soru|sınav/i,
   plan: {
     baslik: 'Ajanlar bilgi yarışması',
     gerekce: 'Önce konu kapsamı netleşmeli; soru yazımı ve arayüz tasarımı sonra paralel ilerler.',
@@ -170,10 +154,23 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2
   };
 };
 
-export const senaryoSec = (gorev) => [quiz, zamanlayici, kafe].find((s) => s.anahtar.test(gorev)) || genel(gorev);
+// Görevi verilen sırayla dener; dar anahtarlar geniş olanlardan önce gelir.
+const SIRA = [portfolyo, parola, butce, pano, eslestirme, quiz, yilan, zamanlayici, kafe];
+export const senaryoSec = (gorev) => {
+  const kucuk = gorev.toLocaleLowerCase('tr'); // 'İ' ve 'I' harfleri /i bayrağıyla eşleşmez
+  return SIRA.find((s) => s.anahtar.test(gorev) || s.anahtar.test(kucuk)) || genel(gorev);
+};
 
-export const ORNEKLER = [
-  'Kampüs kafesi için menülü bir tanıtım sayfası yap',
-  'Ders çalışırken kullanacağım bir odak zamanlayıcısı yap',
-  'Çok ajanlı sistemler hakkında bir bilgi yarışması yap',
+/** Arayüzdeki hazır senaryolar. `gosterir`, simülasyonda izlenecek orkestrasyon davranışıdır. */
+export const SENARYOLAR = [
+  { ad: 'Kampüs kafesi', gosterir: 'iki ajan paralel', gorev: 'Kampüs kafesi için menülü bir tanıtım sayfası yap' },
+  { ad: 'Odak zamanlayıcısı', gosterir: 'farklı uzunlukta kollar', gorev: 'Ders çalışırken kullanacağım bir odak zamanlayıcısı yap' },
+  { ad: 'Bilgi yarışması', gosterir: 'araştırma sonrası paralel', gorev: 'Çok ajanlı sistemler hakkında bir bilgi yarışması yap' },
+  { ad: 'Yılan oyunu', gosterir: 'üç ajan aynı anda', gorev: 'Tarayıcıda oynanan bir yılan oyunu yap' },
+  { ad: 'Terim eşleştirme', gosterir: 'sıralı zincir', gorev: 'Ajan terimleri için İngilizce-Türkçe eşleştirme oyunu yap' },
+  { ad: 'Yapılacaklar panosu', gosterir: 'hatalı plan yakalanır', gorev: 'Küçük bir ekip için yapılacaklar panosu yap' },
+  { ad: 'Parola ölçer', gosterir: 'ilk seferde onay', gorev: 'Parolanın ne kadar güçlü olduğunu gösteren bir araç yap' },
+  { ad: 'Öğrenci bütçesi', gosterir: 'iki tur düzeltme', gorev: 'Öğrenciler için aylık bütçe hesaplayıcısı yap' },
+  { ad: 'Portfolyo', gosterir: 'onay alamayan ürün', gorev: 'Staj başvurusu için kişisel portfolyo sayfası yap' },
 ];
+export const ORNEKLER = SENARYOLAR.map((s) => s.gorev);

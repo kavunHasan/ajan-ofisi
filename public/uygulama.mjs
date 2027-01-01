@@ -1,7 +1,7 @@
 import { AJANLAR } from './core/ajanlar.mjs';
 import { calistir } from './core/orkestrator.mjs';
 import { simulasyonSaglayici } from './core/simulasyon.mjs';
-import { ORNEKLER } from './core/senaryolar.mjs';
+import { SENARYOLAR } from './core/senaryolar.mjs';
 import { ofisKur } from './ofis.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -113,7 +113,7 @@ async function canliCalis(gorev, sinyal) {
 
 async function kayitOynat(ad, sinyal) {
   const k = await (await fetch(`/api/kayitlar/${ad}`)).json();
-  d.fiyat = k.fiyat; d.tahmini = false; $('gorev').value = k.gorev;
+  d.fiyat = k.fiyat; d.tahmini = false; $('gorev').value = k.gorev; $('gorev').oninput();
   let once = 0;
   for (const o of k.olaylar) {
     await new Promise((r) => setTimeout(r, Math.min(4000, o.t - once) / hiz())); once = o.t;
@@ -130,7 +130,8 @@ $('form').addEventListener('submit', async (e) => {
   uyar(''); const ic = iptal = new AbortController();
   $('basla').textContent = 'Durdur'; $('mod').disabled = true;
   temizle(); ofis.sifirla(); $('not').hidden = mod === 'canli';
-  $('not').textContent = mod === 'sim' ? 'Simülasyon: metinler hazır, model çağrılmıyor' : 'Kayıt: daha önce yapılmış canlı çalışma';
+  const secili = SENARYOLAR.find((s) => s.gorev === gorev);
+  $('not').textContent = mod === 'sim' ? `Simülasyon: metinler hazır, model çağrılmıyor${secili ? `. Bu senaryoda: ${secili.gosterir}` : ''}` : 'Kayıt: daha önce yapılmış canlı çalışma';
   if (mod === 'canli') { d.fiyat = sunucu.fiyat; d.tahmini = false; }
   try {
     if (mod === 'sim') await calistir({ gorev, saglayici: simulasyonSaglayici(gorev, hiz), yay: isle, iptal: ic.signal });
@@ -164,7 +165,9 @@ async function kayitlariYukle() {
 
 setInterval(() => { if (iptal && !d.bitti) { const t = performance.now() - d.t0; $('o-sure').textContent = `${Math.round(t / 1000)} sn`; cizelgeCiz(Math.max(d.son, $('mod').value.endsWith('.json') ? d.son : t)); } }, 500);
 
-$('gorev').value = ORNEKLER[0];
-$('ornekler').append(...ORNEKLER.map((o) => el('option', { value: o })));
+$('senaryo').append(...SENARYOLAR.map((s) => el('option', { value: s.gorev }, `${s.ad}: ${s.gosterir}`)));
+$('senaryo').value = $('gorev').value = SENARYOLAR[0].gorev;
+$('senaryo').onchange = () => { $('gorev').value = $('senaryo').value; if (!$('senaryo').value) $('gorev').focus(); };
+$('gorev').oninput = () => { $('senaryo').value = SENARYOLAR.find((s) => s.gorev === $('gorev').value.trim())?.gorev || ''; };
 temizle(); ajanSec('yonetici');
 fetch('/api/durum').then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null)).then((j) => { sunucu = j; if (j) kayitlariYukle(); }).catch(() => {});
