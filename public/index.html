@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajan Ofisi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23E4572E'/><circle cx='16' cy='10' r='4.5' fill='white'/><circle cx='8' cy='22' r='3.5' fill='white'/><circle cx='24' cy='22' r='3.5' fill='white'/><path d='M16 14v4M16 18L9 20M16 18l7 2' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <h1>Ajan Ofisi</h1>
+  <form id="form">
+    <input id="gorev" list="ornekler" maxlength="1000" required aria-label="Ekibe verilecek görev" placeholder="Ekibe bir görev ver" autocomplete="off">
+    <datalist id="ornekler"></datalist>
+    <select id="mod" aria-label="Çalışma modu">
+      <option value="sim">Simülasyon</option>
+      <option value="canli">Canlı (Claude)</option>
+    </select>
+    <select id="hiz" aria-label="Hız"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button id="basla" class="ana">Başlat</button>
+  </form>
+</header>
+<p id="uyari" role="status" hidden></p>
+<main>
+  <section id="sahne" aria-label="Ofis">
+    <canvas id="tuval" role="img" aria-label="Ajanların çalıştığı ofisin canlı görünümü"></canvas>
+    <dl id="olcum">
+      <div><dt>Model çağrısı</dt><dd id="o-cagri">0</dd></div>
+      <div><dt>Token</dt><dd id="o-token">0</dd></div>
+      <div><dt>Maliyet</dt><dd id="o-maliyet">0 $</dd></div>
+      <div><dt>Süre</dt><dd id="o-sure">0 sn</dd></div>
+      <div><dt>Aynı anda en çok</dt><dd id="o-paralel">0 ajan</dd></div>
+    </dl>
+    <p id="not" hidden></p>
+    <button id="urunAc" class="ana" hidden>Ürünü aç</button>
+  </section>
+  <section id="pano" aria-label="Görev panosu">
+    <div><h2>Bekliyor</h2><ul data-d="bekliyor"></ul></div>
+    <div><h2>Çalışılıyor</h2><ul data-d="suruyor"></ul></div>
+    <div><h2>İncelemede</h2><ul data-d="inceleme"></ul></div>
+    <div><h2>Bitti</h2><ul data-d="bitti"></ul></div>
+  </section>
+  <aside>
+    <div role="tablist" id="sekmeler">
+      <button role="tab" data-s="akis" aria-selected="true">Akış</button>
+      <button role="tab" data-s="zaman" aria-selected="false">Zaman çizelgesi</button>
+      <button role="tab" data-s="bellek" aria-selected="false">Bellek</button>
+      <button role="tab" data-s="ajan" aria-selected="false">Ajan</button>
+    </div>
+    <div class="govde" id="s-akis" role="tabpanel"><ol id="akis"></ol><p class="bos">Bir görev başlatınca her olay burada sırayla görünür.</p></div>
+    <div class="govde" id="s-zaman" role="tabpanel" hidden><div id="cizelge"></div><p class="bos">Hangi ajanın ne zaman çalıştığı burada çizilir. Üst üste binen çubuklar paralel çalışmadır.</p></div>
+    <div class="govde" id="s-bellek" role="tabpanel" hidden><div id="bellek"></div><p class="bos">Ajanların birbirine bıraktığı çıktılar burada birikir.</p></div>
+    <div class="govde" id="s-ajan" role="tabpanel" hidden><div id="ajanlar"></div><div id="ajan"></div></div>
+  </aside>
+</main>
+<dialog id="urun" aria-label="Üretilen ürün">
+  <div class="ust"><strong id="urunAd">Ürün</strong><div id="surumler"></div><button id="indir">HTML indir</button><button id="kapat">Kapat</button></div>
+  <p id="urunNot"></p>
+  <iframe id="cerceve" title="Üretilen sayfa" sandbox="allow-scripts"></iframe>
+</dialog>
+<script type="module" src="uygulama.mjs"></script>
+</body>
+</html>
